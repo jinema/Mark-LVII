@@ -94,6 +94,10 @@ _SAFE_ROOTS: list[Path] = [
     Path.home(),
 ]
 
+if _OS == "Windows":
+    # Additional drives requested for local file operations.
+    _SAFE_ROOTS.extend([Path("E:/"), Path("F:/")])
+
 def _is_safe_path(target: Path) -> bool:
     """Is the given path inside _SAFE_ROOTS? If not, reject the operation."""
     try:
@@ -278,7 +282,7 @@ def delete_file(path: str, name: str = "") -> str:
         # Safe-directory check — protect critical user folders
         protected = {
             _get_desktop(), _get_downloads(), _get_documents(),
-            _get_pictures(), _get_music(), _get_videos(), Path.home()
+            _get_pictures(), _get_music(), _get_videos(), *_SAFE_ROOTS
         }
         if target.resolve() in {p.resolve() for p in protected}:
             return f"Protected directory, cannot delete: {target.name}"
